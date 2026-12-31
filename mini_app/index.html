@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru" data-theme="air">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Хроники Сёстёр Стихий</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="tg-gate" id="tg-gate">
+      <div class="tg-gate-card">
+        <h1 class="panel-title">Откройте в Telegram</h1>
+        <p class="panel-desc">Приложение работает только внутри Telegram Mini App. Запросы к серверу в браузере отключены.</p>
+        <a class="accent-btn full-width" id="tg-bot-link" href="https://t.me/sisters_chronicle_bot" target="_blank" rel="noopener">Открыть бота</a>
+      </div>
+    </div>
+
+    <div class="phone-stage" id="phone-stage">
+      <div class="app-shell">
+        <header class="topbar">
+          <div class="brand">
+            <img id="topbar-key" class="brand-key" alt="Ключ" />
+            <div>
+              <div class="brand-title">Хроники</div>
+              <div class="brand-sub" id="theme-sub">Воздух · Латунь</div>
+            </div>
+          </div>
+          <button type="button" class="ghost-btn" id="btn-open-onboarding">Персонаж</button>
+        </header>
+
+        <main class="screen-container">
+          <section class="screen is-active" id="screen-home">
+            <div class="hero-card">
+              <img id="hero-bg" class="hero-bg" alt="" />
+              <div class="hero-content">
+                <div class="character-row">
+                  <img id="sigrid-avatar" class="sigrid-avatar" alt="Сигрид" />
+                  <div>
+                    <div class="character-name" id="player-name">Путник</div>
+                    <div class="character-tags" id="player-tags">Искатель · не указан</div>
+                    <div class="mood-switcher" id="mood-switcher">
+                      <button type="button" data-mood="idle" class="is-active">idle</button>
+                      <button type="button" data-mood="happy">happy</button>
+                      <button type="button" data-mood="proud">proud</button>
+                      <button type="button" data-mood="smirk">smirk</button>
+                      <button type="button" data-mood="angry">angry</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="dialogue-box" id="sigrid-dialogue"></div>
+                <div class="quote-line" id="quote-line"></div>
+                <div class="stats-grid">
+                  <div class="stat-box"><span class="stat-value" id="stat-xp">0</span><span class="stat-label">XP · УР. <span id="stat-level">0</span></span></div>
+                  <div class="stat-box"><span class="stat-value" id="stat-streak">0</span><span class="stat-label">СЕРИЯ</span></div>
+                  <div class="stat-box"><span class="stat-value" id="stat-month">Месяц 1</span><span class="stat-label" id="stat-threshold">Порог 150 XP</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="panel-title">Вечерний ритуал (+5 XP)</div>
+              <textarea id="evening-input" rows="2" placeholder="Короткий отчёт за день…"></textarea>
+              <div class="row-actions">
+                <button type="button" class="accent-btn" id="btn-save-evening">Сохранить отчёт</button>
+                <button type="button" class="ghost-btn" id="btn-weekly-ritual">Недельный ритуал</button>
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="panel-title">Ключ и осколки</div>
+              <div class="key-mask-wrap">
+                <img id="key-cutout-img" class="key-cutout" alt="Ключ" />
+                <div>
+                  <div class="panel-desc" id="key-status-text">Осколков не хватает — ключ ждёт добора.</div>
+                  <div class="shards-dots" id="shards-dots"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="seasons-strip" id="seasons-strip"></div>
+            <div class="status-note" id="status-banner">Проверка связи…</div>
+          </section>
+
+          <section class="screen" id="screen-quests">
+            <div class="card-panel"><h2 class="panel-title">Базовые квесты (30 XP)</h2><div id="base-quests-list"></div></div>
+            <div class="card-panel">
+              <h2 class="panel-title">Кастомные квесты (цель ≥ 5)</h2>
+              <p class="panel-desc" id="custom-counter">Выполнено: 0 / 5</p>
+              <div class="field">
+                <input type="text" id="custom-title" placeholder="Новое дело месяца…" />
+                <select id="custom-diff">
+                  <option value="easy">Простой (10 XP)</option>
+                  <option value="hard">Сложный (20 XP)</option>
+                </select>
+                <button type="button" class="accent-btn" id="btn-add-custom">Добавить квест</button>
+              </div>
+              <div id="custom-quests-list"></div>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-cards">
+            <div class="card-panel">
+              <h2 class="panel-title">Розыгрыш и реликвии</h2>
+              <p class="panel-desc" id="resources-summary">Билеты пропуска: 0 · Бонусы дня: 0</p>
+              <div class="row-actions">
+                <button type="button" class="accent-btn" id="btn-roll-weekly">Розыгрыш недели</button>
+                <button type="button" class="ghost-btn" id="btn-claim-finale">Финал месяца</button>
+              </div>
+            </div>
+            <div class="cards-grid" id="cards-grid"></div>
+          </section>
+
+          <section class="screen" id="screen-profile">
+            <div class="card-panel">
+              <h2 class="panel-title">Оформление стихии</h2>
+              <div class="theme-grid" id="theme-grid">
+                <button type="button" class="theme-chip is-active" data-theme="air">Воздух · Латунь</button>
+                <button type="button" class="theme-chip" data-theme="fire">Огонь · Золото</button>
+                <button type="button" class="theme-chip" data-theme="forest">Лес · Мельхиор</button>
+                <button type="button" class="theme-chip" data-theme="dark">Тьма · Серебро</button>
+              </div>
+            </div>
+            <div class="card-panel">
+              <h2 class="panel-title">Напоминание и переход</h2>
+              <label class="field"><span>Время вечернего ритуала</span><input type="time" id="reminder-time" value="21:00" /></label>
+              <div class="row-actions"><button type="button" class="ghost-btn" id="btn-next-month">Следующий месяц</button></div>
+              <div id="profile-summary" class="field"></div>
+            </div>
+          </section>
+        </main>
+
+        <nav class="tabbar">
+          <button type="button" class="tab-item is-active" data-target="screen-home"><img id="icon-home" alt="" /><span>Главная</span></button>
+          <button type="button" class="tab-item" data-target="screen-quests"><img id="icon-quests" alt="" /><span>Квесты</span></button>
+          <button type="button" class="tab-item" data-target="screen-cards"><img id="icon-cards" alt="" /><span>Колода</span></button>
+          <button type="button" class="tab-item" data-target="screen-profile"><img id="icon-profile" alt="" /><span>Профиль</span></button>
+        </nav>
+
+        <div class="modal-backdrop" id="reveal-modal">
+          <div class="modal-card">
+            <div class="panel-desc" id="reveal-badge">REWARD</div>
+            <h2 class="panel-title" id="reveal-title">Награда получена</h2>
+            <img id="reveal-img" class="reveal-art" alt="" />
+            <p class="dialogue-box" id="reveal-text"></p>
+            <div id="shard-convert-actions" class="row-actions" style="display:none;">
+              <button type="button" class="ghost-btn" data-convert="xp">В XP</button>
+              <button type="button" class="ghost-btn" data-convert="bonus">В бонус</button>
+              <button type="button" class="ghost-btn" data-convert="ticket">В пропуск</button>
+            </div>
+            <button type="button" class="accent-btn full-width" id="btn-close-reveal">Забрать в хроники</button>
+          </div>
+        </div>
+
+        <div class="modal-backdrop" id="onboarding-modal">
+          <form class="modal-card" id="onboarding-form">
+            <h2 class="panel-title">Персонаж</h2>
+            <label class="field"><span>Имя</span><input type="text" id="input-name" required /></label>
+            <label class="field"><span>Пол</span><select id="input-gender"><option value="женский">Женский</option><option value="мужской">Мужской</option><option value="не указан">Не указан</option></select></label>
+            <div class="field">
+              <span>Кто игрок</span>
+              <div class="archetype-grid" id="archetype-grid">
+                <button type="button" class="arch-btn is-active" data-arch="Искатель">Искатель</button>
+                <button type="button" class="arch-btn" data-arch="Мечтатель">Мечтатель</button>
+                <button type="button" class="arch-btn" data-arch="Творец">Творец</button>
+                <button type="button" class="arch-btn" data-arch="Бунтарь">Бунтарь</button>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="ghost-btn" id="btn-close-onboarding">Позже</button>
+              <button type="submit" class="accent-btn">Сохранить</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
