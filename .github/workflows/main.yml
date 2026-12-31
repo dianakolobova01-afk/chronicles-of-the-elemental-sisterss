@@ -1,86 +1,34 @@
-name
-:
-Deploy Mini App to Pages
+name: Deploy Mini App to Pages
 
-Copy path
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
 
-on
-:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
-Copy path
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
-push
-:
-
-Copy path
-
-branches
-:
-1 пункт
-
-Copy path
-workflow_dispatch
-:
-null
-
-Copy path
-
-permissions
-:
-
-Copy path
-contents
-:
-read
-
-Copy path
-pages
-:
-write
-
-Copy path
-id-token
-:
-write
-
-Copy path
-
-concurrency
-:
-
-Copy path
-group
-:
-pages
-
-Copy path
-cancel-in-progress
-:
-false
-
-Copy path
-
-jobs
-:
-
-Copy path
-
-deploy
-:
-
-Copy path
-
-environment
-:
-2 keys
-
-Copy path
-runs-on
-:
-ubuntu-latest
-
-Copy path
-
-steps
-:
-4 пункта
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "mini_app"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
